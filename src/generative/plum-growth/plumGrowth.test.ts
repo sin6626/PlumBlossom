@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createPlumGrowth, getSeedAnchors } from './plumGrowth'
+import {
+  createPlumGrowth,
+  getNextBranchLength,
+  getSeedAnchors,
+  shouldGrowBranch,
+} from './plumGrowth'
 
 describe('createPlumGrowth', () => {
   it('registers resize handling and cleans it up on dispose', () => {
@@ -40,6 +45,22 @@ describe('createPlumGrowth', () => {
       { x: 1200, y: 144 },
       { x: 1200, y: 684 },
     ])
+  })
+
+  it('guarantees growth during init iterations and uses 50 percent chance afterwards', () => {
+    expect(shouldGrowBranch(0, 0.99)).toBe(true)
+    expect(shouldGrowBranch(1, 0.99)).toBe(true)
+    expect(shouldGrowBranch(2, 0.99)).toBe(true)
+    expect(shouldGrowBranch(3, 0.49)).toBe(true)
+    expect(shouldGrowBranch(3, 0.5)).toBe(false)
+  })
+
+  it('caps branch length by the configured max length', () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(1)
+
+    expect(getNextBranchLength(11.5)).toBe(12)
+
+    randomSpy.mockRestore()
   })
 
   it('does not draw branches immediately on first paint', () => {

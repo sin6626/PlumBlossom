@@ -1,9 +1,16 @@
-import type { Branch, Point } from "./types"
+import type { Branch, Point } from './types'
 
 export interface PlumGrowthController {
   resize: () => void
   dispose: () => void
 }
+
+const INIT_ITERATIONS = 3
+const MAX_BRANCH_LENGTH = 12
+const MIN_BRANCH_LENGTH = 3
+const ROOTS_PER_ANCHOR = 1
+const ROOT_RESPAWN_INTERVAL = 90
+const FRAME_FLUSH_INTERVAL = 10
 
 export function getSeedAnchors(width: number, height: number): Point[] {
   const point = (x: number, y: number): Point => ({
@@ -18,10 +25,21 @@ export function getSeedAnchors(width: number, height: number): Point[] {
   ]
 }
 
+export function shouldGrowBranch(depth: number, randomValue: number): boolean {
+  return depth < INIT_ITERATIONS || randomValue < 0.5
+}
+
+export function getNextBranchLength(currentLength: number): number {
+  return Math.max(
+    MIN_BRANCH_LENGTH,
+    Math.min(MAX_BRANCH_LENGTH, currentLength + (Math.random() * 4 - 2)),
+  )
+}
+
 export function createPlumGrowth(
   canvas: HTMLCanvasElement,
 ): PlumGrowthController {
-  const context = canvas.getContext("2d")
+  const context = canvas.getContext('2d')
 
   if (!context) {
     return {
@@ -59,12 +77,12 @@ export function createPlumGrowth(
     const end = getEndPoint(branch)
     drawBranch(branch)
 
-    if (depth < 3 || Math.random() < 0.4) {
+    if (shouldGrowBranch(depth, Math.random())) {
       pendingTasks.push(() => {
         step(
           {
             start: end,
-            length: Math.max(2.5, branch.length + randomBetween(-3.2, 4.2)),
+            length: getNextBranchLength(branch.length),
             theta: branch.theta - 0.28 * Math.random(),
           },
           depth + 1,
@@ -72,12 +90,12 @@ export function createPlumGrowth(
       })
     }
 
-    if (depth < 3 || Math.random() < 0.4) {
+    if (shouldGrowBranch(depth, Math.random())) {
       pendingTasks.push(() => {
         step(
           {
             start: end,
-            length: Math.max(2.5, branch.length + randomBetween(-3.2, 4.2)),
+            length: getNextBranchLength(branch.length),
             theta: branch.theta + 0.28 * Math.random(),
           },
           depth + 1,
@@ -114,7 +132,7 @@ export function createPlumGrowth(
 
     step({
       start,
-      length: randomBetween(8, 12),
+      length: randomBetween(MIN_BRANCH_LENGTH, MAX_BRANCH_LENGTH),
       theta: getInitialTheta(index),
     })
   }
@@ -122,7 +140,7 @@ export function createPlumGrowth(
   const seedInitialRoots = () => {
     pendingTasks.length = 0
     anchors.forEach((anchor, index) => {
-      for (let root = 0; root < 4; root += 1) {
+      for (let root = 0; root < ROOTS_PER_ANCHOR; root += 1) {
         pendingTasks.push(() => {
           spawnRoot(anchor, index)
         })
@@ -143,10 +161,10 @@ export function createPlumGrowth(
 
     animationFrameId = window.requestAnimationFrame(() => {
       frameCount += 1
-      if (frameCount % 10 === 0) {
+      if (frameCount % FRAME_FLUSH_INTERVAL === 0) {
         flushFrame()
       }
-      if (frameCount % 36 === 0) {
+      if (frameCount % ROOT_RESPAWN_INTERVAL === 0) {
         const index = Math.floor(Math.random() * anchors.length)
         spawnRoot(anchors[index], index)
       }
@@ -158,7 +176,7 @@ export function createPlumGrowth(
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.clearRect(0, 0, canvas.width, canvas.height)
     context.setTransform(scale, 0, 0, scale, 0, 0)
-    context.strokeStyle = "rgba(212, 214, 220, 0.108)"
+    context.strokeStyle = 'rgba(212, 214, 220, 0.108)'
     context.lineWidth = 0.62
     anchors = getSeedAnchors(width, height)
     seedInitialRoots()
@@ -181,7 +199,7 @@ export function createPlumGrowth(
     resize()
   }
 
-  window.addEventListener("resize", handleResize)
+  window.addEventListener('resize', handleResize)
   resize()
   loop()
 
@@ -190,7 +208,7 @@ export function createPlumGrowth(
     dispose: () => {
       disposed = true
       window.cancelAnimationFrame(animationFrameId)
-      window.removeEventListener("resize", handleResize)
+      window.removeEventListener('resize', handleResize)
     },
   }
 }
