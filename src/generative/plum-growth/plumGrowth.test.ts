@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createPlumGrowth } from './plumGrowth'
+import { createPlumGrowth, getSeedAnchors } from './plumGrowth'
 
 describe('createPlumGrowth', () => {
   it('registers resize handling and cleans it up on dispose', () => {
@@ -32,5 +32,13 @@ describe('createPlumGrowth', () => {
     removeEventListenerSpy.mockRestore()
     requestAnimationFrameSpy.mockRestore()
     cancelAnimationFrameSpy.mockRestore()
+  })
+
+  it('creates three distributed growth anchors', () => {
+    expect(getSeedAnchors(1200, 900)).toEqual([
+      { x: 144, y: 396 },
+      { x: 1008, y: 144 },
+      { x: 1008, y: 684 },
+    ])
   })
 })

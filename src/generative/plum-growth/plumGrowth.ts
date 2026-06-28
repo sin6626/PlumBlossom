@@ -5,6 +5,19 @@ export interface PlumGrowthController {
   dispose: () => void
 }
 
+export function getSeedAnchors(width: number, height: number): Point[] {
+  const point = (x: number, y: number): Point => ({
+    x: Math.round(x),
+    y: Math.round(y),
+  })
+
+  return [
+    point(width * 0.12, height * 0.44),
+    point(width * 0.84, height * 0.16),
+    point(width * 0.84, height * 0.76),
+  ]
+}
+
 export function createPlumGrowth(
   canvas: HTMLCanvasElement,
 ): PlumGrowthController {
@@ -21,6 +34,7 @@ export function createPlumGrowth(
   let animationFrameId = 0
   let frameCount = 0
   let disposed = false
+  let anchors = getSeedAnchors(window.innerWidth, window.innerHeight)
 
   const lineTo = (p1: Point, p2: Point) => {
     context.beginPath()
@@ -38,30 +52,33 @@ export function createPlumGrowth(
     lineTo(branch.start, getEndPoint(branch))
   }
 
+  const randomBetween = (min: number, max: number) =>
+    min + Math.random() * (max - min)
+
   const step = (branch: Branch, depth = 0) => {
     const end = getEndPoint(branch)
     drawBranch(branch)
 
-    if (depth < 5 || Math.random() < 0.5) {
+    if (depth < 8 || Math.random() < 0.76) {
       pendingTasks.push(() => {
         step(
           {
             start: end,
-            length: branch.length + (Math.random() * 10 - 5),
-            theta: branch.theta - 0.4 * Math.random(),
+            length: Math.max(3, branch.length + randomBetween(-4, 6)),
+            theta: branch.theta - 0.36 * Math.random(),
           },
           depth + 1,
         )
       })
     }
 
-    if (depth < 5 || Math.random() < 0.5) {
+    if (depth < 8 || Math.random() < 0.76) {
       pendingTasks.push(() => {
         step(
           {
             start: end,
-            length: branch.length + (Math.random() * 10 - 5),
-            theta: branch.theta + 0.4 * Math.random(),
+            length: Math.max(3, branch.length + randomBetween(-4, 6)),
+            theta: branch.theta + 0.36 * Math.random(),
           },
           depth + 1,
         )
@@ -69,13 +86,43 @@ export function createPlumGrowth(
     }
   }
 
-  const seed = (width: number, height: number) => {
-    pendingTasks.length = 0
+  const getInitialTheta = (index: number) => {
+    if (index === 0) {
+      return randomBetween(-0.85, 0.85)
+    }
+
+    if (index === 1) {
+      return randomBetween(1.95, 3.15)
+    }
+
+    return randomBetween(2.95, 4.25)
+  }
+
+  const spawnRoot = (anchor: Point, index: number) => {
+    const jitter = Math.min(window.innerWidth, window.innerHeight) * 0.03
     step({
-      start: { x: width / 2, y: height },
-      length: 5,
-      theta: -Math.PI / 2,
+      start: {
+        x: anchor.x + randomBetween(-jitter, jitter),
+        y: anchor.y + randomBetween(-jitter, jitter),
+      },
+      length: randomBetween(12, 18),
+      theta: getInitialTheta(index),
     })
+  }
+
+  const seedInitialRoots = () => {
+    pendingTasks.length = 0
+    anchors.forEach((anchor, index) => {
+      for (let root = 0; root < 5; root += 1) {
+        spawnRoot(anchor, index)
+      }
+    })
+
+    for (let generation = 0; generation < 9; generation += 1) {
+      const tasks = [...pendingTasks]
+      pendingTasks.length = 0
+      tasks.forEach((task) => task())
+    }
   }
 
   const flushFrame = () => {
@@ -94,6 +141,10 @@ export function createPlumGrowth(
       if (frameCount % 10 === 0) {
         flushFrame()
       }
+      if (frameCount % 22 === 0) {
+        const index = Math.floor(Math.random() * anchors.length)
+        spawnRoot(anchors[index], index)
+      }
       loop()
     })
   }
@@ -102,9 +153,10 @@ export function createPlumGrowth(
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.clearRect(0, 0, canvas.width, canvas.height)
     context.setTransform(scale, 0, 0, scale, 0, 0)
-    context.strokeStyle = 'rgba(96, 78, 58, 0.24)'
-    context.lineWidth = 1
-    seed(width, height)
+    context.strokeStyle = 'rgba(212, 214, 220, 0.16)'
+    context.lineWidth = 0.72
+    anchors = getSeedAnchors(width, height)
+    seedInitialRoots()
   }
 
   const resize = () => {

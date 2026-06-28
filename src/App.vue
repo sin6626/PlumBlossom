@@ -2,78 +2,66 @@
 import PlumGrowthBackground from './generative/plum-growth/PlumGrowthBackground.vue'
 
 const links = ['Home', 'Notes', 'Archive', 'About']
-
-const notes = [
-  {
-    title: 'Watching Branches Accumulate',
-    meta: 'Field Note 001',
-    summary:
-      'A soft landing page used to inspect how recursive growth behaves beneath readable content.',
-  },
-  {
-    title: 'Balancing Motion and Reading',
-    meta: 'Field Note 002',
-    summary:
-      'A background can stay alive without stealing the eye if hierarchy, fog, and spacing are doing their job.',
-  },
-  {
-    title: 'Canvas as Atmosphere',
-    meta: 'Field Note 003',
-    summary:
-      'The page is intentionally sparse so the growth system can be judged in context instead of isolation.',
-  },
-  {
-    title: 'Quiet Frames for Generative Work',
-    meta: 'Field Note 004',
-    summary:
-      'Thin borders, translucent cards, and restrained contrast keep the animation present but not noisy.',
-  },
-]
+const creatorTags = ['Canvas', 'Generative Art', 'Recursive Motion', 'Visual Notes']
+const linksOut = ['GitHub', 'Experiments', 'Sketchbook', 'RSS']
 </script>
 
 <template>
   <div class="page-shell">
     <PlumGrowthBackground />
-    <div class="page-noise"></div>
 
     <main class="page-content">
-      <header class="site-header panel">
-        <a class="brand" href="/">Plum Growth Study</a>
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Plum Growth Journal">pg</a>
         <nav class="site-nav" aria-label="Primary">
           <a v-for="link in links" :key="link" href="/">{{ link }}</a>
         </nav>
       </header>
 
-      <section class="hero panel">
-        <p class="eyebrow">Generative background preview</p>
-        <h1>
-          A lightweight blog shell for observing recursive growth in a real
-          reading layout.
-        </h1>
-        <p class="hero-copy">
-          This page is intentionally neutral. The point is to see whether the
-          living background still feels calm when navigation, copy blocks, and
-          note cards begin to stack above it.
+      <section class="intro-shell" aria-label="Intro">
+        <h1>Plum Growth Journal</h1>
+        <p class="lead">
+          A quiet homepage for observing recursive growth in a reading-first
+          layout.
         </p>
-      </section>
 
-      <section class="notes-section">
-        <div class="section-heading">
-          <p class="eyebrow">Reading surface</p>
-          <h2>Sample notes placed over the animation</h2>
-        </div>
+        <p>
+          This version is intentionally restrained. The goal is to judge how a
+          branching generative background feels when the foreground is reduced
+          to a simple homepage skeleton instead of layered cards and panels.
+        </p>
 
-        <div class="notes-grid">
-          <article
-            v-for="note in notes"
-            :key="note.title"
-            class="note-card panel"
+        <p class="tag-line">
+          Working with
+          <span
+            v-for="tag in creatorTags"
+            :key="tag"
+            class="inline-tag"
           >
-            <p class="note-meta">{{ note.meta }}</p>
-            <h3>{{ note.title }}</h3>
-            <p>{{ note.summary }}</p>
-          </article>
-        </div>
+            {{ tag }}
+          </span>
+        </p>
+
+        <p>
+          Three growth clusters sit behind the content and keep seeding new
+          roots over time. The foreground stays narrow and open so the motion
+          remains visible instead of being trapped inside modules.
+        </p>
+
+        <p>
+          The page is not meant to be complete content. It is a visual harness
+          for comparing background density, text contrast, and the balance
+          between atmosphere and readability.
+        </p>
+
+        <div class="content-divider"></div>
+
+        <section class="footer-links" aria-label="Social links">
+          <h2>Find me on</h2>
+          <div class="social-links">
+            <a v-for="item in linksOut" :key="item" href="/">{{ item }}</a>
+          </div>
+        </section>
       </section>
     </main>
   </div>
