@@ -8,8 +8,6 @@ export interface PlumGrowthController {
 const INIT_ITERATIONS = 3
 const MAX_BRANCH_LENGTH = 12
 const MIN_BRANCH_LENGTH = 3
-const ROOTS_PER_ANCHOR = 1
-const ROOT_RESPAWN_INTERVAL = 90
 const FRAME_FLUSH_INTERVAL = 10
 
 export function getSeedAnchors(width: number, height: number): Point[] {
@@ -34,6 +32,14 @@ export function getNextBranchLength(currentLength: number): number {
     MIN_BRANCH_LENGTH,
     Math.min(MAX_BRANCH_LENGTH, currentLength + (Math.random() * 4 - 2)),
   )
+}
+
+export function getInitialRootBranches(anchors: Point[]): Branch[] {
+  return anchors.map((anchor) => ({
+    start: anchor,
+    length: MIN_BRANCH_LENGTH,
+    theta: 0,
+  }))
 }
 
 export function createPlumGrowth(
@@ -139,12 +145,10 @@ export function createPlumGrowth(
 
   const seedInitialRoots = () => {
     pendingTasks.length = 0
-    anchors.forEach((anchor, index) => {
-      for (let root = 0; root < ROOTS_PER_ANCHOR; root += 1) {
-        pendingTasks.push(() => {
-          spawnRoot(anchor, index)
-        })
-      }
+    getInitialRootBranches(anchors).forEach((branch, index) => {
+      pendingTasks.push(() => {
+        spawnRoot(branch.start, index)
+      })
     })
   }
 
@@ -161,12 +165,14 @@ export function createPlumGrowth(
 
     animationFrameId = window.requestAnimationFrame(() => {
       frameCount += 1
+
+      if (pendingTasks.length === 0) {
+        animationFrameId = 0
+        return
+      }
+
       if (frameCount % FRAME_FLUSH_INTERVAL === 0) {
         flushFrame()
-      }
-      if (frameCount % ROOT_RESPAWN_INTERVAL === 0) {
-        const index = Math.floor(Math.random() * anchors.length)
-        spawnRoot(anchors[index], index)
       }
       loop()
     })

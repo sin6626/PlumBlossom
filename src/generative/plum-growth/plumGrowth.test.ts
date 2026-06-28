@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   createPlumGrowth,
+  getInitialRootBranches,
   getNextBranchLength,
   getSeedAnchors,
   shouldGrowBranch,
@@ -61,6 +62,12 @@ describe('createPlumGrowth', () => {
     expect(getNextBranchLength(11.5)).toBe(12)
 
     randomSpy.mockRestore()
+  })
+
+  it('creates exactly one initial root per anchor', () => {
+    const anchors = getSeedAnchors(1200, 900)
+
+    expect(getInitialRootBranches(anchors)).toHaveLength(3)
   })
 
   it('does not draw branches immediately on first paint', () => {
