@@ -59,26 +59,26 @@ export function createPlumGrowth(
     const end = getEndPoint(branch)
     drawBranch(branch)
 
-    if (depth < 8 || Math.random() < 0.76) {
+    if (depth < 7 || Math.random() < 0.68) {
       pendingTasks.push(() => {
         step(
           {
             start: end,
-            length: Math.max(3, branch.length + randomBetween(-4, 6)),
-            theta: branch.theta - 0.36 * Math.random(),
+            length: Math.max(2.5, branch.length + randomBetween(-3.2, 4.2)),
+            theta: branch.theta - 0.28 * Math.random(),
           },
           depth + 1,
         )
       })
     }
 
-    if (depth < 8 || Math.random() < 0.76) {
+    if (depth < 7 || Math.random() < 0.68) {
       pendingTasks.push(() => {
         step(
           {
             start: end,
-            length: Math.max(3, branch.length + randomBetween(-4, 6)),
-            theta: branch.theta + 0.36 * Math.random(),
+            length: Math.max(2.5, branch.length + randomBetween(-3.2, 4.2)),
+            theta: branch.theta + 0.28 * Math.random(),
           },
           depth + 1,
         )
@@ -105,7 +105,7 @@ export function createPlumGrowth(
         x: anchor.x + randomBetween(-jitter, jitter),
         y: anchor.y + randomBetween(-jitter, jitter),
       },
-      length: randomBetween(12, 18),
+      length: randomBetween(8, 12),
       theta: getInitialTheta(index),
     })
   }
@@ -113,12 +113,12 @@ export function createPlumGrowth(
   const seedInitialRoots = () => {
     pendingTasks.length = 0
     anchors.forEach((anchor, index) => {
-      for (let root = 0; root < 5; root += 1) {
+      for (let root = 0; root < 4; root += 1) {
         spawnRoot(anchor, index)
       }
     })
 
-    for (let generation = 0; generation < 9; generation += 1) {
+    for (let generation = 0; generation < 7; generation += 1) {
       const tasks = [...pendingTasks]
       pendingTasks.length = 0
       tasks.forEach((task) => task())
@@ -141,7 +141,7 @@ export function createPlumGrowth(
       if (frameCount % 10 === 0) {
         flushFrame()
       }
-      if (frameCount % 22 === 0) {
+      if (frameCount % 36 === 0) {
         const index = Math.floor(Math.random() * anchors.length)
         spawnRoot(anchors[index], index)
       }
@@ -153,8 +153,8 @@ export function createPlumGrowth(
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.clearRect(0, 0, canvas.width, canvas.height)
     context.setTransform(scale, 0, 0, scale, 0, 0)
-    context.strokeStyle = 'rgba(212, 214, 220, 0.16)'
-    context.lineWidth = 0.72
+    context.strokeStyle = 'rgba(212, 214, 220, 0.108)'
+    context.lineWidth = 0.62
     anchors = getSeedAnchors(width, height)
     seedInitialRoots()
   }
