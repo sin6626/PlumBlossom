@@ -12,9 +12,9 @@ export function getSeedAnchors(width: number, height: number): Point[] {
   })
 
   return [
-    point(width * 0.12, height * 0.44),
-    point(width * 0.84, height * 0.16),
-    point(width * 0.84, height * 0.76),
+    point(0, height * 0.44),
+    point(width, height * 0.16),
+    point(width, height * 0.76),
   ]
 }
 
@@ -59,7 +59,7 @@ export function createPlumGrowth(
     const end = getEndPoint(branch)
     drawBranch(branch)
 
-    if (depth < 7 || Math.random() < 0.68) {
+    if (depth < 3 || Math.random() < 0.4) {
       pendingTasks.push(() => {
         step(
           {
@@ -72,7 +72,7 @@ export function createPlumGrowth(
       })
     }
 
-    if (depth < 7 || Math.random() < 0.68) {
+    if (depth < 3 || Math.random() < 0.4) {
       pendingTasks.push(() => {
         step(
           {
@@ -100,11 +100,20 @@ export function createPlumGrowth(
 
   const spawnRoot = (anchor: Point, index: number) => {
     const jitter = Math.min(window.innerWidth, window.innerHeight) * 0.03
+
+    const start =
+      index === 0
+        ? {
+            x: anchor.x,
+            y: anchor.y + randomBetween(-jitter, jitter),
+          }
+        : {
+            x: anchor.x,
+            y: anchor.y + randomBetween(-jitter, jitter),
+          }
+
     step({
-      start: {
-        x: anchor.x + randomBetween(-jitter, jitter),
-        y: anchor.y + randomBetween(-jitter, jitter),
-      },
+      start,
       length: randomBetween(8, 12),
       theta: getInitialTheta(index),
     })

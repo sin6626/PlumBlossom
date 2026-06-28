@@ -36,9 +36,9 @@ describe('createPlumGrowth', () => {
 
   it('creates three distributed growth anchors', () => {
     expect(getSeedAnchors(1200, 900)).toEqual([
-      { x: 144, y: 396 },
-      { x: 1008, y: 144 },
-      { x: 1008, y: 684 },
+      { x: 0, y: 396 },
+      { x: 1200, y: 144 },
+      { x: 1200, y: 684 },
     ])
   })
 })
