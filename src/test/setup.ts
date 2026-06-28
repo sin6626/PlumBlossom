@@ -1,0 +1,34 @@
+import { vi } from 'vitest'
+
+const noop = () => {}
+
+const mockContext = {
+  beginPath: noop,
+  moveTo: noop,
+  lineTo: noop,
+  stroke: noop,
+  clearRect: noop,
+  save: noop,
+  restore: noop,
+  setTransform: noop,
+  strokeStyle: '',
+  lineWidth: 1,
+}
+
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: vi.fn(() => mockContext),
+})
+
+Object.defineProperty(HTMLCanvasElement.prototype, 'getBoundingClientRect', {
+  value: vi.fn(() => ({
+    width: 1280,
+    height: 720,
+    top: 0,
+    left: 0,
+    bottom: 720,
+    right: 1280,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  })),
+})

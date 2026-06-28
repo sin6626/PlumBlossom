@@ -1,103 +1,80 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import PlumGrowthBackground from './generative/plum-growth/PlumGrowthBackground.vue'
 
-const el = ref < HTMLCanvasElement > ()
-const ctx = computed(() => el.value!.getContext('2d')!)
+const links = ['Home', 'Notes', 'Archive', 'About']
 
-const WIDTH = 600
-const HEIGHT = 600
-
-interface Ponint {
-  x: number,
-  y: number
-}
-
-interface Branch {
-  start: Ponint
-  length: number
-  theta: number
-}
-
-const lineTo = (p1: Ponint, p2: Ponint) => {
-  ctx.value.beginPath()
-  ctx.value.moveTo(p1.x, p1.y)
-  ctx.value.lineTo(p2.x, p2.y)
-  ctx.value.stroke()
-}
-
-const getEndPoint = (b: Branch) => {
-  return {
-    x: b.start.x + b.length * Math.cos(b.theta),
-    y: b.start.y + b.length * Math.sin(b.theta)
-  }
-}
-
-const drawBranch = (b: Branch) => {
-  lineTo(b.start, getEndPoint(b))
-}
-
-
-const init = () => {
-  ctx.value.strokeStyle = '#fff'
-  step(
-    {
-      start: { x: WIDTH / 2, y: HEIGHT },
-      length: 40,
-      theta: -Math.PI / 2
-    })
-}
-
-const pendingTasks: Function[] = []
-
-const step = (b: Branch, depth = 0) => {
-  const end = getEndPoint(b)
-  drawBranch(b)
-
-  if (depth < 3 || Math.random() < 0.5) {
-    pendingTasks.push(() =>
-      step({
-        start: end,
-        length: b.length + (Math.random() * 10 - 5),
-        theta: b.theta - 0.4 * Math.random()
-      }, depth + 1))
-  }
-
-  if (depth < 3 || Math.random() < 0.5) {
-    pendingTasks.push(() =>
-      step({
-        start: end,
-        length: b.length + (Math.random() * 10 - 5),
-        theta: b.theta + 0.4 * Math.random()
-      }, depth + 1))
-  }
-
-}
-
-const frame = () => {
-  const tasks = [...pendingTasks]
-  pendingTasks.length = 0
-  tasks.forEach(fn => fn())
-}
-
-let frameCount = 0
-const startFrame = () => {
-  requestAnimationFrame(() => {
-    frameCount++
-    if (frameCount % 30 == 0 ) {
-      frame()
-    }
-    startFrame()
-  })
-}
-
-startFrame()
-
-onMounted(() => {
-  init()
-})
-
+const notes = [
+  {
+    title: 'Watching Branches Accumulate',
+    meta: 'Field Note 001',
+    summary:
+      'A soft landing page used to inspect how recursive growth behaves beneath readable content.',
+  },
+  {
+    title: 'Balancing Motion and Reading',
+    meta: 'Field Note 002',
+    summary:
+      'A background can stay alive without stealing the eye if hierarchy, fog, and spacing are doing their job.',
+  },
+  {
+    title: 'Canvas as Atmosphere',
+    meta: 'Field Note 003',
+    summary:
+      'The page is intentionally sparse so the growth system can be judged in context instead of isolation.',
+  },
+  {
+    title: 'Quiet Frames for Generative Work',
+    meta: 'Field Note 004',
+    summary:
+      'Thin borders, translucent cards, and restrained contrast keep the animation present but not noisy.',
+  },
+]
 </script>
 
 <template>
-  <canvas ref="el" width="600" height="600" class="border"></canvas>
+  <div class="page-shell">
+    <PlumGrowthBackground />
+    <div class="page-noise"></div>
+
+    <main class="page-content">
+      <header class="site-header panel">
+        <a class="brand" href="/">Plum Growth Study</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a v-for="link in links" :key="link" href="/">{{ link }}</a>
+        </nav>
+      </header>
+
+      <section class="hero panel">
+        <p class="eyebrow">Generative background preview</p>
+        <h1>
+          A lightweight blog shell for observing recursive growth in a real
+          reading layout.
+        </h1>
+        <p class="hero-copy">
+          This page is intentionally neutral. The point is to see whether the
+          living background still feels calm when navigation, copy blocks, and
+          note cards begin to stack above it.
+        </p>
+      </section>
+
+      <section class="notes-section">
+        <div class="section-heading">
+          <p class="eyebrow">Reading surface</p>
+          <h2>Sample notes placed over the animation</h2>
+        </div>
+
+        <div class="notes-grid">
+          <article
+            v-for="note in notes"
+            :key="note.title"
+            class="note-card panel"
+          >
+            <p class="note-meta">{{ note.meta }}</p>
+            <h3>{{ note.title }}</h3>
+            <p>{{ note.summary }}</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
 </template>
