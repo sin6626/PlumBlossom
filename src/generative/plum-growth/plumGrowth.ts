@@ -1,4 +1,4 @@
-import type { Branch, Point } from './types'
+import type { Branch, Point } from "./types"
 
 export interface PlumGrowthController {
   resize: () => void
@@ -21,7 +21,7 @@ export function getSeedAnchors(width: number, height: number): Point[] {
 export function createPlumGrowth(
   canvas: HTMLCanvasElement,
 ): PlumGrowthController {
-  const context = canvas.getContext('2d')
+  const context = canvas.getContext("2d")
 
   if (!context) {
     return {
@@ -123,15 +123,11 @@ export function createPlumGrowth(
     pendingTasks.length = 0
     anchors.forEach((anchor, index) => {
       for (let root = 0; root < 4; root += 1) {
-        spawnRoot(anchor, index)
+        pendingTasks.push(() => {
+          spawnRoot(anchor, index)
+        })
       }
     })
-
-    for (let generation = 0; generation < 7; generation += 1) {
-      const tasks = [...pendingTasks]
-      pendingTasks.length = 0
-      tasks.forEach((task) => task())
-    }
   }
 
   const flushFrame = () => {
@@ -162,7 +158,7 @@ export function createPlumGrowth(
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.clearRect(0, 0, canvas.width, canvas.height)
     context.setTransform(scale, 0, 0, scale, 0, 0)
-    context.strokeStyle = 'rgba(212, 214, 220, 0.108)'
+    context.strokeStyle = "rgba(212, 214, 220, 0.108)"
     context.lineWidth = 0.62
     anchors = getSeedAnchors(width, height)
     seedInitialRoots()
@@ -185,7 +181,7 @@ export function createPlumGrowth(
     resize()
   }
 
-  window.addEventListener('resize', handleResize)
+  window.addEventListener("resize", handleResize)
   resize()
   loop()
 
@@ -194,7 +190,7 @@ export function createPlumGrowth(
     dispose: () => {
       disposed = true
       window.cancelAnimationFrame(animationFrameId)
-      window.removeEventListener('resize', handleResize)
+      window.removeEventListener("resize", handleResize)
     },
   }
 }
