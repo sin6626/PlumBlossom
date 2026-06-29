@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   createPlumGrowth,
+  FRAME_FLUSH_INTERVAL,
   getInitialRootBranches,
   getNextBranchLength,
+  getRenderStyle,
   getSeedAnchors,
   shouldGrowBranch,
 } from './plumGrowth'
@@ -68,6 +70,21 @@ describe('createPlumGrowth', () => {
     const anchors = getSeedAnchors(1200, 900)
 
     expect(getInitialRootBranches(anchors)).toHaveLength(3)
+  })
+
+  it('uses a slower frame flush interval for gentler growth', () => {
+    expect(FRAME_FLUSH_INTERVAL).toBe(14)
+  })
+
+  it('uses an ink-like silver glow render style', () => {
+    expect(getRenderStyle()).toEqual({
+      strokeStyle: 'rgba(220, 223, 230, 0.2)',
+      lineWidth: 0.82,
+      shadowBlur: 10,
+      shadowColor: 'rgba(204, 210, 223, 0.26)',
+      lineCap: 'round',
+      lineJoin: 'round',
+    })
   })
 
   it('does not draw branches immediately on first paint', () => {

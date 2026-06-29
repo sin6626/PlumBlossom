@@ -8,7 +8,18 @@ export interface PlumGrowthController {
 const INIT_ITERATIONS = 3
 const MAX_BRANCH_LENGTH = 12
 const MIN_BRANCH_LENGTH = 3
-const FRAME_FLUSH_INTERVAL = 10
+export const FRAME_FLUSH_INTERVAL = 14
+
+export function getRenderStyle() {
+  return {
+    strokeStyle: 'rgba(220, 223, 230, 0.2)',
+    lineWidth: 0.82,
+    shadowBlur: 10,
+    shadowColor: 'rgba(204, 210, 223, 0.26)',
+    lineCap: 'round' as const,
+    lineJoin: 'round' as const,
+  }
+}
 
 export function getSeedAnchors(width: number, height: number): Point[] {
   const point = (x: number, y: number): Point => ({
@@ -182,8 +193,13 @@ export function createPlumGrowth(
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.clearRect(0, 0, canvas.width, canvas.height)
     context.setTransform(scale, 0, 0, scale, 0, 0)
-    context.strokeStyle = 'rgba(212, 214, 220, 0.108)'
-    context.lineWidth = 0.62
+    const renderStyle = getRenderStyle()
+    context.strokeStyle = renderStyle.strokeStyle
+    context.lineWidth = renderStyle.lineWidth
+    context.shadowBlur = renderStyle.shadowBlur
+    context.shadowColor = renderStyle.shadowColor
+    context.lineCap = renderStyle.lineCap
+    context.lineJoin = renderStyle.lineJoin
     anchors = getSeedAnchors(width, height)
     seedInitialRoots()
   }
