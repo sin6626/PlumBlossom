@@ -12,4 +12,16 @@ describe('App', () => {
     expect(wrapper.text()).toContain('Find me on')
     expect(wrapper.findAll('.note-card')).toHaveLength(0)
   })
+
+  it('toggles between dark and light themes', async () => {
+    const wrapper = mount(App)
+
+    expect(document.documentElement.dataset.theme).toBe('dark')
+
+    await wrapper.get('.theme-toggle').trigger('click')
+    expect(document.documentElement.dataset.theme).toBe('light')
+
+    await wrapper.get('.theme-toggle').trigger('click')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
 })

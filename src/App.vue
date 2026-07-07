@@ -1,20 +1,50 @@
 <script setup lang="ts">
+import { onMounted, ref, watch } from 'vue'
+
 import PlumGrowthBackground from './generative/plum-growth/PlumGrowthBackground.vue'
 
 const links = ['Home', 'Notes', 'Archive', 'About']
 const creatorTags = ['Canvas', 'Generative Art', 'Recursive Motion', 'Visual Notes']
 const linksOut = ['GitHub', 'Experiments', 'Sketchbook', 'RSS']
+const theme = ref<'dark' | 'light'>('dark')
+
+const applyTheme = (value: 'dark' | 'light') => {
+  document.documentElement.dataset.theme = value
+  localStorage.setItem('plum-theme', value)
+}
+
+const toggleTheme = () => {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+}
+
+onMounted(() => {
+  const savedTheme = localStorage.getItem('plum-theme')
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    theme.value = savedTheme
+  }
+  else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+    theme.value = 'light'
+  }
+  applyTheme(theme.value)
+})
+
+watch(theme, (value) => {
+  applyTheme(value)
+})
 </script>
 
 <template>
   <div class="page-shell">
-    <PlumGrowthBackground />
+    <PlumGrowthBackground :key="theme" />
 
     <main class="page-content">
       <header class="site-header">
         <a class="brand" href="/" aria-label="Plum Growth Journal">pg</a>
         <nav class="site-nav" aria-label="Primary">
           <a v-for="link in links" :key="link" href="/">{{ link }}</a>
+          <button class="theme-toggle" type="button" @click="toggleTheme">
+            {{ theme === 'dark' ? 'Light' : 'Dark' }}
+          </button>
         </nav>
       </header>
 

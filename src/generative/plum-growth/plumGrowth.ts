@@ -11,22 +11,32 @@ const MIN_BRANCH_LENGTH = 3
 export const FRAME_FLUSH_INTERVAL = 14
 
 export function getRenderStyle() {
+  const isLight = document.documentElement.dataset.theme === 'light'
+
   return {
-    strokeStyle: 'rgba(220, 223, 230, 0.2)',
+    strokeStyle: isLight
+      ? 'rgba(88, 74, 60, 0.2)'
+      : 'rgba(220, 223, 230, 0.2)',
     lineWidth: 0.82,
     shadowBlur: 10,
-    shadowColor: 'rgba(204, 210, 223, 0.26)',
+    shadowColor: isLight
+      ? 'rgba(126, 105, 86, 0.14)'
+      : 'rgba(204, 210, 223, 0.26)',
     lineCap: 'round' as const,
     lineJoin: 'round' as const,
   }
 }
 
 export function getParticleStyle() {
+  const isLight = document.documentElement.dataset.theme === 'light'
+
   return {
-    fillBase: '220, 223, 230',
-    alpha: 0.24,
+    fillBase: isLight ? '114, 97, 81' : '220, 223, 230',
+    alpha: isLight ? 0.18 : 0.24,
     shadowBlur: 12,
-    shadowColor: 'rgba(214, 219, 230, 0.18)',
+    shadowColor: isLight
+      ? 'rgba(144, 122, 102, 0.12)'
+      : 'rgba(214, 219, 230, 0.18)',
   }
 }
 
