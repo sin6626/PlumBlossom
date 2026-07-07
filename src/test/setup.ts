@@ -7,6 +7,8 @@ const mockContext = {
   moveTo: noop,
   lineTo: noop,
   stroke: noop,
+  arc: noop,
+  fill: noop,
   clearRect: noop,
   save: noop,
   restore: noop,

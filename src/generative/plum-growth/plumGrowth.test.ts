@@ -5,6 +5,7 @@ import {
   FRAME_FLUSH_INTERVAL,
   getInitialRootBranches,
   getNextBranchLength,
+  getParticleStyle,
   getRenderStyle,
   getSeedAnchors,
   shouldGrowBranch,
@@ -84,6 +85,15 @@ describe('createPlumGrowth', () => {
       shadowColor: 'rgba(204, 210, 223, 0.26)',
       lineCap: 'round',
       lineJoin: 'round',
+    })
+  })
+
+  it('uses a restrained silver particle style', () => {
+    expect(getParticleStyle()).toEqual({
+      fillBase: '220, 223, 230',
+      alpha: 0.24,
+      shadowBlur: 12,
+      shadowColor: 'rgba(214, 219, 230, 0.18)',
     })
   })
 

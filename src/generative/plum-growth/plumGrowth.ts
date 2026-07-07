@@ -21,6 +21,15 @@ export function getRenderStyle() {
   }
 }
 
+export function getParticleStyle() {
+  return {
+    fillBase: '220, 223, 230',
+    alpha: 0.24,
+    shadowBlur: 12,
+    shadowColor: 'rgba(214, 219, 230, 0.18)',
+  }
+}
+
 export function getSeedAnchors(width: number, height: number): Point[] {
   const point = (x: number, y: number): Point => ({
     x: Math.round(x),
@@ -87,12 +96,47 @@ export function createPlumGrowth(
     lineTo(branch.start, getEndPoint(branch))
   }
 
+  const drawParticle = (point: Point, radius: number, alpha: number) => {
+    const particleStyle = getParticleStyle()
+
+    context.save()
+    context.beginPath()
+    context.fillStyle = `rgba(${particleStyle.fillBase}, ${alpha})`
+    context.shadowBlur = particleStyle.shadowBlur
+    context.shadowColor = particleStyle.shadowColor
+    context.arc(point.x, point.y, radius, 0, Math.PI * 2)
+    context.fill()
+    context.restore()
+  }
+
+  const scatterParticles = (point: Point, branchLength: number) => {
+    if (branchLength < 5 || Math.random() > 0.42) {
+      return
+    }
+
+    const particleStyle = getParticleStyle()
+    const count = branchLength > 8 ? 2 : 1
+
+    for (let index = 0; index < count; index += 1) {
+      const drift = Math.random() * 10 - 5
+      drawParticle(
+        {
+          x: point.x + drift,
+          y: point.y + (Math.random() * 10 - 5),
+        },
+        0.45 + Math.random() * 0.95,
+        particleStyle.alpha * (0.7 + Math.random() * 0.8),
+      )
+    }
+  }
+
   const randomBetween = (min: number, max: number) =>
     min + Math.random() * (max - min)
 
   const step = (branch: Branch, depth = 0) => {
     const end = getEndPoint(branch)
     drawBranch(branch)
+    scatterParticles(end, branch.length)
 
     if (shouldGrowBranch(depth, Math.random())) {
       pendingTasks.push(() => {
