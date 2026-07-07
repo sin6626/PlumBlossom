@@ -24,4 +24,15 @@ describe('App', () => {
     await wrapper.get('.theme-toggle').trigger('click')
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
+
+  it('does not remount the plum background when toggling theme', async () => {
+    const wrapper = mount(App)
+    const background = wrapper.get('.plum-background').element
+    const canvas = wrapper.get('.plum-background__canvas').element
+
+    await wrapper.get('.theme-toggle').trigger('click')
+
+    expect(wrapper.get('.plum-background').element).toBe(background)
+    expect(wrapper.get('.plum-background__canvas').element).toBe(canvas)
+  })
 })

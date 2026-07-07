@@ -7,6 +7,8 @@
   --muted: rgba(185, 187, 194, 0.58);
   --line: rgba(255, 255, 255, 0.12);
   --tag-bg: rgba(255, 255, 255, 0.08);
+  --plum-canvas-filter: none;
+  --plum-canvas-opacity: 1;
   --serif: 'Georgia', 'Times New Roman', 'Noto Serif SC', serif;
   --sans: 'Avenir Next', 'Segoe UI', 'PingFang SC', sans-serif;
   font: 17px/1.72 var(--sans);
@@ -21,6 +23,9 @@
   --muted: rgba(92, 79, 66, 0.68);
   --line: rgba(73, 60, 47, 0.16);
   --tag-bg: rgba(255, 255, 255, 0.5);
+  --plum-canvas-filter: invert(1) sepia(0.18) saturate(0.55) hue-rotate(-12deg)
+    brightness(0.36) contrast(1.08);
+  --plum-canvas-opacity: 0.78;
 }
 
 * {
@@ -194,7 +199,11 @@ a {
   display: block;
   width: 100%;
   height: 100%;
-  opacity: 1;
+  opacity: var(--plum-canvas-opacity);
+  filter: var(--plum-canvas-filter);
+  transition:
+    opacity 180ms ease,
+    filter 180ms ease;
 }
 
 @media (max-width: 980px) {

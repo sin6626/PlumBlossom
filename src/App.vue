@@ -35,7 +35,7 @@ watch(theme, (value) => {
 
 <template>
   <div class="page-shell">
-    <PlumGrowthBackground :key="theme" />
+    <PlumGrowthBackground />
 
     <main class="page-content">
       <header class="site-header">
