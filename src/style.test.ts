@@ -21,6 +21,6 @@ describe('style theme tokens', () => {
 
   it('keeps page content above the theme transition overlay', () => {
     expect(getRuleBody('.page-content')).toContain('z-index: 1;')
-    expect(getRuleBody('.theme-transition')).toContain('z-index: 0;')
+    expect(styleSource).not.toContain('.theme-transition')
   })
 })
