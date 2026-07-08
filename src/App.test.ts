@@ -40,7 +40,6 @@ describe('App', () => {
   })
 
   it('uses native view transition when available', async () => {
-    const animateMock = vi.fn()
     const startViewTransition = vi.fn((callback: () => Promise<void>) => {
       void callback()
       return {
@@ -49,7 +48,6 @@ describe('App', () => {
       }
     })
 
-    document.documentElement.animate = animateMock
     ;(document as Document & { startViewTransition?: typeof startViewTransition }).startViewTransition = startViewTransition
 
     const wrapper = mount(App)
@@ -60,7 +58,7 @@ describe('App', () => {
 
     expect(startViewTransition).toHaveBeenCalledTimes(1)
     expect(document.documentElement.dataset.theme).toBe('light')
-    expect(animateMock).toHaveBeenCalledTimes(1)
+    expect(document.documentElement.classList.contains('theme-reveal')).toBe(false)
   })
 
   it('does not remount the plum background when toggling theme', async () => {

@@ -23,4 +23,11 @@ describe('style theme tokens', () => {
     expect(getRuleBody('.page-content')).toContain('z-index: 1;')
     expect(styleSource).not.toContain('.theme-transition')
   })
+
+  it('defines css-driven view transition reveal layers', () => {
+    expect(styleSource).toContain('::view-transition-old(root)')
+    expect(styleSource).toContain('::view-transition-new(root)')
+    expect(styleSource).toContain('z-index: -1;')
+    expect(styleSource).toContain('@keyframes theme-reveal')
+  })
 })

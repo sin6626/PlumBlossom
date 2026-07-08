@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import PlumGrowthBackground from './generative/plum-growth/PlumGrowthBackground.vue'
 
@@ -64,30 +64,15 @@ const toggleTheme = async (event: MouseEvent) => {
   root.style.setProperty('--theme-transition-x', `${x}px`)
   root.style.setProperty('--theme-transition-y', `${y}px`)
   root.style.setProperty('--theme-transition-radius', `${radius}px`)
+  root.classList.add('theme-reveal')
 
   const transition = startViewTransition(async () => {
     theme.value = nextTheme
     applyTheme(nextTheme)
-    await nextTick()
-  })
-
-  transition.ready.then(() => {
-    root.animate(
-      {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${radius}px at ${x}px ${y}px)`,
-        ],
-      },
-      {
-        duration: 520,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        pseudoElement: '::view-transition-new(root)',
-      } as KeyframeAnimationOptions & { pseudoElement: string },
-    )
   })
 
   transition.finished.finally(() => {
+    root.classList.remove('theme-reveal')
     root.style.removeProperty('--theme-transition-x')
     root.style.removeProperty('--theme-transition-y')
     root.style.removeProperty('--theme-transition-radius')

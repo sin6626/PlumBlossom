@@ -244,10 +244,38 @@ a {
     filter 180ms ease;
 }
 
+::view-transition-group(root) {
+  animation-duration: 0s;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+:root.theme-reveal::view-transition-old(root) {
+  z-index: -1;
+}
+
+:root.theme-reveal::view-transition-new(root) {
+  z-index: 1;
+  clip-path: circle(
+    0 at
+    var(--theme-transition-x, 50vw)
+    var(--theme-transition-y, 50vh)
+  );
+  animation: theme-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes theme-reveal {
+  to {
+    clip-path: circle(
+      var(--theme-transition-radius, 150vmax) at
+      var(--theme-transition-x, 50vw)
+      var(--theme-transition-y, 50vh)
+    );
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
