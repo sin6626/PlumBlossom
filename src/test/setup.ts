@@ -35,6 +35,14 @@ Object.defineProperty(HTMLCanvasElement.prototype, 'getBoundingClientRect', {
   })),
 })
 
+Object.defineProperty(document.documentElement, 'animate', {
+  writable: true,
+  value: vi.fn(() => ({
+    finished: Promise.resolve(),
+    cancel: noop,
+  })),
+})
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation((query: string) => ({

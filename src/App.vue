@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import PlumGrowthBackground from './generative/plum-growth/PlumGrowthBackground.vue'
 
 type ThemeMode = 'dark' | 'light'
+
+interface ThemeViewTransition {
+  ready: Promise<void>
+  finished: Promise<void>
+}
 
 const links = ['Home', 'Notes', 'Archive', 'About']
 const creatorTags = ['Canvas', 'Generative Art', 'Recursive Motion', 'Visual Notes']
@@ -15,8 +20,78 @@ const applyTheme = (value: ThemeMode) => {
   localStorage.setItem('plum-theme', value)
 }
 
-const toggleTheme = () => {
-  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const getTransitionOrigin = (target: EventTarget | null) => {
+  if (!(target instanceof HTMLElement)) {
+    return {
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+    }
+  }
+
+  const rect = target.getBoundingClientRect()
+
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  }
+}
+
+const getTransitionRadius = (x: number, y: number) => Math.max(
+  Math.hypot(x, y),
+  Math.hypot(window.innerWidth - x, y),
+  Math.hypot(x, window.innerHeight - y),
+  Math.hypot(window.innerWidth - x, window.innerHeight - y),
+)
+
+const toggleTheme = async (event: MouseEvent) => {
+  const nextTheme = theme.value === 'dark' ? 'light' : 'dark'
+  const root = document.documentElement
+  const startViewTransition = (document as Document & {
+    startViewTransition?: (callback: () => Promise<void>) => ThemeViewTransition
+  }).startViewTransition
+
+  if (!startViewTransition || prefersReducedMotion()) {
+    theme.value = nextTheme
+    return
+  }
+
+  const { x, y } = getTransitionOrigin(event.currentTarget)
+  const radius = getTransitionRadius(x, y)
+
+  root.style.setProperty('--theme-transition-x', `${x}px`)
+  root.style.setProperty('--theme-transition-y', `${y}px`)
+  root.style.setProperty('--theme-transition-radius', `${radius}px`)
+
+  const transition = startViewTransition(async () => {
+    theme.value = nextTheme
+    applyTheme(nextTheme)
+    await nextTick()
+  })
+
+  transition.ready.then(() => {
+    root.animate(
+      {
+        clipPath: [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${radius}px at ${x}px ${y}px)`,
+        ],
+      },
+      {
+        duration: 520,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        pseudoElement: '::view-transition-new(root)',
+      } as KeyframeAnimationOptions & { pseudoElement: string },
+    )
+  })
+
+  transition.finished.finally(() => {
+    root.style.removeProperty('--theme-transition-x')
+    root.style.removeProperty('--theme-transition-y')
+    root.style.removeProperty('--theme-transition-radius')
+  })
 }
 
 const themeToggleLabel = computed(() =>

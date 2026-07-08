@@ -11,6 +11,7 @@ describe('App', () => {
 
   afterEach(() => {
     vi.useRealTimers()
+    delete (document as Document & { startViewTransition?: unknown }).startViewTransition
   })
 
   it('renders a dark single-column intro layout without note cards', () => {
@@ -36,6 +37,30 @@ describe('App', () => {
     expect(wrapper.get('.theme-toggle').attributes('aria-label')).toContain('切换到深色')
     expect(wrapper.find('.theme-toggle__icon--sun').exists()).toBe(true)
     expect(wrapper.find('.theme-transition').exists()).toBe(false)
+  })
+
+  it('uses native view transition when available', async () => {
+    const animateMock = vi.fn()
+    const startViewTransition = vi.fn((callback: () => Promise<void>) => {
+      void callback()
+      return {
+        ready: Promise.resolve(),
+        finished: Promise.resolve(),
+      }
+    })
+
+    document.documentElement.animate = animateMock
+    ;(document as Document & { startViewTransition?: typeof startViewTransition }).startViewTransition = startViewTransition
+
+    const wrapper = mount(App)
+
+    await wrapper.get('.theme-toggle').trigger('click')
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(animateMock).toHaveBeenCalledTimes(1)
   })
 
   it('does not remount the plum background when toggling theme', async () => {
