@@ -18,4 +18,9 @@ describe('style theme tokens', () => {
     expect(getRuleBody('.inline-tag')).toContain('color: var(--text);')
     expect(getRuleBody('.social-links')).toContain('color: var(--text);')
   })
+
+  it('keeps page content above the theme transition overlay', () => {
+    expect(getRuleBody('.page-content')).toContain('z-index: 1;')
+    expect(getRuleBody('.theme-transition')).toContain('z-index: 0;')
+  })
 })
