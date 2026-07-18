@@ -5,6 +5,12 @@ export interface PlumGrowthController {
   dispose: () => void
 }
 
+interface ParticleMark {
+  point: Point
+  radius: number
+  alpha: number
+}
+
 const INIT_ITERATIONS = 3
 const MAX_BRANCH_LENGTH = 12
 const MIN_BRANCH_LENGTH = 3
@@ -85,10 +91,23 @@ export function createPlumGrowth(
   }
 
   const pendingTasks: Array<() => void> = []
+  const drawnBranches: Branch[] = []
+  const drawnParticles: ParticleMark[] = []
   let animationFrameId = 0
   let frameCount = 0
   let disposed = false
+  let currentScale = 1
   let anchors = getSeedAnchors(window.innerWidth, window.innerHeight)
+
+  const applyRenderStyle = () => {
+    const renderStyle = getRenderStyle()
+    context.strokeStyle = renderStyle.strokeStyle
+    context.lineWidth = renderStyle.lineWidth
+    context.shadowBlur = renderStyle.shadowBlur
+    context.shadowColor = renderStyle.shadowColor
+    context.lineCap = renderStyle.lineCap
+    context.lineJoin = renderStyle.lineJoin
+  }
 
   const lineTo = (p1: Point, p2: Point) => {
     context.beginPath()
@@ -102,11 +121,11 @@ export function createPlumGrowth(
     y: branch.start.y + branch.length * Math.sin(branch.theta),
   })
 
-  const drawBranch = (branch: Branch) => {
+  const paintBranch = (branch: Branch) => {
     lineTo(branch.start, getEndPoint(branch))
   }
 
-  const drawParticle = (point: Point, radius: number, alpha: number) => {
+  const paintParticle = ({ point, radius, alpha }: ParticleMark) => {
     const particleStyle = getParticleStyle()
 
     context.save()
@@ -119,6 +138,25 @@ export function createPlumGrowth(
     context.restore()
   }
 
+  const drawBranch = (branch: Branch) => {
+    drawnBranches.push(branch)
+    paintBranch(branch)
+  }
+
+  const drawParticle = (particle: ParticleMark) => {
+    drawnParticles.push(particle)
+    paintParticle(particle)
+  }
+
+  const repaintDrawnScene = () => {
+    context.setTransform(1, 0, 0, 1, 0, 0)
+    context.clearRect(0, 0, canvas.width, canvas.height)
+    context.setTransform(currentScale, 0, 0, currentScale, 0, 0)
+    applyRenderStyle()
+    drawnBranches.forEach(paintBranch)
+    drawnParticles.forEach(paintParticle)
+  }
+
   const scatterParticles = (point: Point, branchLength: number) => {
     if (branchLength < 5 || Math.random() > 0.42) {
       return
@@ -129,14 +167,14 @@ export function createPlumGrowth(
 
     for (let index = 0; index < count; index += 1) {
       const drift = Math.random() * 10 - 5
-      drawParticle(
-        {
+      drawParticle({
+        point: {
           x: point.x + drift,
           y: point.y + (Math.random() * 10 - 5),
         },
-        0.45 + Math.random() * 0.95,
-        particleStyle.alpha * (0.7 + Math.random() * 0.8),
-      )
+        radius: 0.45 + Math.random() * 0.95,
+        alpha: particleStyle.alpha * (0.7 + Math.random() * 0.8),
+      })
     }
   }
 
@@ -244,16 +282,13 @@ export function createPlumGrowth(
   }
 
   const paint = (width: number, height: number, scale: number) => {
+    currentScale = scale
+    drawnBranches.length = 0
+    drawnParticles.length = 0
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.clearRect(0, 0, canvas.width, canvas.height)
     context.setTransform(scale, 0, 0, scale, 0, 0)
-    const renderStyle = getRenderStyle()
-    context.strokeStyle = renderStyle.strokeStyle
-    context.lineWidth = renderStyle.lineWidth
-    context.shadowBlur = renderStyle.shadowBlur
-    context.shadowColor = renderStyle.shadowColor
-    context.lineCap = renderStyle.lineCap
-    context.lineJoin = renderStyle.lineJoin
+    applyRenderStyle()
     anchors = getSeedAnchors(width, height)
     seedInitialRoots()
   }
@@ -276,6 +311,11 @@ export function createPlumGrowth(
   }
 
   window.addEventListener('resize', handleResize)
+  const themeObserver = new MutationObserver(repaintDrawnScene)
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  })
   resize()
   loop()
 
@@ -285,6 +325,7 @@ export function createPlumGrowth(
       disposed = true
       window.cancelAnimationFrame(animationFrameId)
       window.removeEventListener('resize', handleResize)
+      themeObserver.disconnect()
     },
   }
 }
