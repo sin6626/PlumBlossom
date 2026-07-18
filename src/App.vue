@@ -49,11 +49,11 @@ const getTransitionRadius = (x: number, y: number) => Math.max(
 const toggleTheme = async (event: MouseEvent) => {
   const nextTheme = theme.value === 'dark' ? 'light' : 'dark'
   const root = document.documentElement
-  const startViewTransition = (document as Document & {
+  const canStartViewTransition = Boolean((document as Document & {
     startViewTransition?: (callback: () => Promise<void>) => ThemeViewTransition
-  }).startViewTransition
+  }).startViewTransition)
 
-  if (!startViewTransition || prefersReducedMotion()) {
+  if (!canStartViewTransition || prefersReducedMotion()) {
     theme.value = nextTheme
     return
   }
@@ -66,7 +66,9 @@ const toggleTheme = async (event: MouseEvent) => {
   root.style.setProperty('--theme-transition-radius', `${radius}px`)
   root.classList.add('theme-reveal')
 
-  const transition = startViewTransition(async () => {
+  const transition = (document as Document & {
+    startViewTransition: (callback: () => Promise<void>) => ThemeViewTransition
+  }).startViewTransition(async () => {
     theme.value = nextTheme
     applyTheme(nextTheme)
   })

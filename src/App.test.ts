@@ -40,7 +40,12 @@ describe('App', () => {
   })
 
   it('uses native view transition when available', async () => {
-    const startViewTransition = vi.fn((callback: () => Promise<void>) => {
+    let transitionThis: unknown
+    const startViewTransition = vi.fn(function (
+      this: Document,
+      callback: () => Promise<void>,
+    ) {
+      transitionThis = this
       void callback()
       return {
         ready: Promise.resolve(),
@@ -57,6 +62,7 @@ describe('App', () => {
     await Promise.resolve()
 
     expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(transitionThis).toBe(document)
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(document.documentElement.classList.contains('theme-reveal')).toBe(false)
   })
