@@ -64,7 +64,10 @@ const toggleTheme = async (event: MouseEvent) => {
   root.style.setProperty('--theme-transition-x', `${x}px`)
   root.style.setProperty('--theme-transition-y', `${y}px`)
   root.style.setProperty('--theme-transition-radius', `${radius}px`)
-  root.classList.add('theme-reveal')
+  const transitionClass = nextTheme === 'light'
+    ? 'theme-reveal-expand'
+    : 'theme-reveal-contract'
+  root.classList.add(transitionClass)
 
   const transition = (document as Document & {
     startViewTransition: (callback: () => Promise<void>) => ThemeViewTransition
@@ -74,7 +77,7 @@ const toggleTheme = async (event: MouseEvent) => {
   })
 
   transition.finished.finally(() => {
-    root.classList.remove('theme-reveal')
+    root.classList.remove(transitionClass)
     root.style.removeProperty('--theme-transition-x')
     root.style.removeProperty('--theme-transition-y')
     root.style.removeProperty('--theme-transition-radius')

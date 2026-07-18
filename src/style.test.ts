@@ -28,6 +28,7 @@ describe('style theme tokens', () => {
     expect(styleSource).toContain('::view-transition-old(root)')
     expect(styleSource).toContain('::view-transition-new(root)')
     expect(styleSource).toContain('z-index: -1;')
-    expect(styleSource).toContain('@keyframes theme-reveal')
+    expect(styleSource).toContain('@keyframes theme-reveal-expand')
+    expect(styleSource).toContain('@keyframes theme-reveal-contract')
   })
 })

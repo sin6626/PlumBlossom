@@ -64,7 +64,32 @@ describe('App', () => {
     expect(startViewTransition).toHaveBeenCalledTimes(1)
     expect(transitionThis).toBe(document)
     expect(document.documentElement.dataset.theme).toBe('light')
-    expect(document.documentElement.classList.contains('theme-reveal')).toBe(false)
+    expect(document.documentElement.classList.contains('theme-reveal-expand')).toBe(false)
+  })
+
+  it('expands from dark to light and contracts from light to dark', async () => {
+    let finishTransition = () => {}
+    const startViewTransition = vi.fn((callback: () => Promise<void>) => {
+      void callback()
+
+      return {
+        ready: Promise.resolve(),
+        finished: new Promise<void>((resolve) => {
+          finishTransition = resolve
+        }),
+      }
+    })
+
+    ;(document as Document & { startViewTransition?: typeof startViewTransition }).startViewTransition = startViewTransition
+    const wrapper = mount(App)
+
+    await wrapper.get('.theme-toggle').trigger('click')
+    expect(document.documentElement.classList.contains('theme-reveal-expand')).toBe(true)
+    finishTransition()
+    await Promise.resolve()
+
+    await wrapper.get('.theme-toggle').trigger('click')
+    expect(document.documentElement.classList.contains('theme-reveal-contract')).toBe(true)
   })
 
   it('does not remount the plum background when toggling theme', async () => {
