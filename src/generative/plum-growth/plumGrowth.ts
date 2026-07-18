@@ -5,44 +5,28 @@ export interface PlumGrowthController {
   dispose: () => void
 }
 
-interface ParticleMark {
-  point: Point
-  radius: number
-  alpha: number
-}
-
 const INIT_ITERATIONS = 3
 const MAX_BRANCH_LENGTH = 12
 const MIN_BRANCH_LENGTH = 3
 export const FRAME_FLUSH_INTERVAL = 14
 
 export function getRenderStyle() {
-  const isLight = document.documentElement.dataset.theme === 'light'
-
   return {
-    strokeStyle: isLight
-      ? 'rgba(88, 74, 60, 0.2)'
-      : 'rgba(220, 223, 230, 0.2)',
-    lineWidth: 0.82,
-    shadowBlur: 10,
-    shadowColor: isLight
-      ? 'rgba(126, 105, 86, 0.14)'
-      : 'rgba(204, 210, 223, 0.26)',
+    strokeStyle: 'rgba(180, 184, 192, 0.35)',
+    lineWidth: 1,
+    shadowBlur: 12,
+    shadowColor: 'rgba(204, 210, 223, 1)',
     lineCap: 'round' as const,
     lineJoin: 'round' as const,
   }
 }
 
 export function getParticleStyle() {
-  const isLight = document.documentElement.dataset.theme === 'light'
-
   return {
-    fillBase: isLight ? '114, 97, 81' : '220, 223, 230',
-    alpha: isLight ? 0.18 : 0.24,
+    fillBase: '220, 223, 230',
+    alpha: 0.22,
     shadowBlur: 12,
-    shadowColor: isLight
-      ? 'rgba(144, 122, 102, 0.12)'
-      : 'rgba(214, 219, 230, 0.18)',
+    shadowColor: 'rgba(214, 219, 230, 0.16)',
   }
 }
 
@@ -91,12 +75,9 @@ export function createPlumGrowth(
   }
 
   const pendingTasks: Array<() => void> = []
-  const drawnBranches: Branch[] = []
-  const drawnParticles: ParticleMark[] = []
   let animationFrameId = 0
   let frameCount = 0
   let disposed = false
-  let currentScale = 1
   let anchors = getSeedAnchors(window.innerWidth, window.innerHeight)
 
   const applyRenderStyle = () => {
@@ -121,11 +102,11 @@ export function createPlumGrowth(
     y: branch.start.y + branch.length * Math.sin(branch.theta),
   })
 
-  const paintBranch = (branch: Branch) => {
+  const drawBranch = (branch: Branch) => {
     lineTo(branch.start, getEndPoint(branch))
   }
 
-  const paintParticle = ({ point, radius, alpha }: ParticleMark) => {
+  const drawParticle = (point: Point, radius: number, alpha: number) => {
     const particleStyle = getParticleStyle()
 
     context.save()
@@ -138,25 +119,6 @@ export function createPlumGrowth(
     context.restore()
   }
 
-  const drawBranch = (branch: Branch) => {
-    drawnBranches.push(branch)
-    paintBranch(branch)
-  }
-
-  const drawParticle = (particle: ParticleMark) => {
-    drawnParticles.push(particle)
-    paintParticle(particle)
-  }
-
-  const repaintDrawnScene = () => {
-    context.setTransform(1, 0, 0, 1, 0, 0)
-    context.clearRect(0, 0, canvas.width, canvas.height)
-    context.setTransform(currentScale, 0, 0, currentScale, 0, 0)
-    applyRenderStyle()
-    drawnBranches.forEach(paintBranch)
-    drawnParticles.forEach(paintParticle)
-  }
-
   const scatterParticles = (point: Point, branchLength: number) => {
     if (branchLength < 5 || Math.random() > 0.42) {
       return
@@ -167,14 +129,14 @@ export function createPlumGrowth(
 
     for (let index = 0; index < count; index += 1) {
       const drift = Math.random() * 10 - 5
-      drawParticle({
-        point: {
+      drawParticle(
+        {
           x: point.x + drift,
           y: point.y + (Math.random() * 10 - 5),
         },
-        radius: 0.45 + Math.random() * 0.95,
-        alpha: particleStyle.alpha * (0.7 + Math.random() * 0.8),
-      })
+        0.45 + Math.random() * 0.95,
+        particleStyle.alpha * (0.7 + Math.random() * 0.8),
+      )
     }
   }
 
@@ -282,9 +244,6 @@ export function createPlumGrowth(
   }
 
   const paint = (width: number, height: number, scale: number) => {
-    currentScale = scale
-    drawnBranches.length = 0
-    drawnParticles.length = 0
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.clearRect(0, 0, canvas.width, canvas.height)
     context.setTransform(scale, 0, 0, scale, 0, 0)
@@ -311,11 +270,6 @@ export function createPlumGrowth(
   }
 
   window.addEventListener('resize', handleResize)
-  const themeObserver = new MutationObserver(repaintDrawnScene)
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
-  })
   resize()
   loop()
 
@@ -325,7 +279,6 @@ export function createPlumGrowth(
       disposed = true
       window.cancelAnimationFrame(animationFrameId)
       window.removeEventListener('resize', handleResize)
-      themeObserver.disconnect()
     },
   }
 }

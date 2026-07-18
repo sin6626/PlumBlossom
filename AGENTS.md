@@ -42,3 +42,4 @@
 - `2026-06-28`：补充保存最早手写核心算法原稿到 `src/generative/plum-growth-original/`
 - `2026-07-18`：修复主题切换按钮在原生 View Transition 分支中的 `Illegal invocation`，保证点击后主题能正常切换
 - `2026-07-18`：修复初始浅色主题生长后切到深色主题时，已绘制梅花枝条没有按深色样式重绘导致线条过浅的问题
+- `2026-07-18`：根据用户反馈，改用固定中性银灰透明线条和 `mix-blend-mode: difference`，避免主题切换时重绘 canvas 造成卡顿

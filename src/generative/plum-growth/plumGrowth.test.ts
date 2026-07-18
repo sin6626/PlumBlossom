@@ -12,76 +12,6 @@ import {
 } from './plumGrowth'
 
 describe('createPlumGrowth', () => {
-  it('repaints existing branches with the current theme style', async () => {
-    document.documentElement.dataset.theme = 'light'
-
-    let animationFrameCallback: FrameRequestCallback = () => {}
-    const strokeSpy = vi.fn()
-    const clearRectSpy = vi.fn()
-    const canvas = document.createElement('canvas')
-    const originalGetContext = canvas.getContext.bind(canvas)
-    const context = {
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: strokeSpy,
-      clearRect: clearRectSpy,
-      save: vi.fn(),
-      restore: vi.fn(),
-      setTransform: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      strokeStyle: '',
-      fillStyle: '',
-      shadowColor: '',
-      lineWidth: 1,
-      shadowBlur: 0,
-      lineCap: 'butt',
-      lineJoin: 'miter',
-    }
-
-    vi.spyOn(canvas, 'getContext').mockImplementation((contextId) => {
-      if (contextId !== '2d') {
-        return originalGetContext(contextId)
-      }
-
-      return context as unknown as CanvasRenderingContext2D
-    })
-
-    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0)
-    const requestAnimationFrameSpy = vi
-      .spyOn(window, 'requestAnimationFrame')
-      .mockImplementation((callback) => {
-        animationFrameCallback = callback
-        return 1
-      })
-    const cancelAnimationFrameSpy = vi
-      .spyOn(window, 'cancelAnimationFrame')
-      .mockImplementation(() => {})
-
-    const controller = createPlumGrowth(canvas)
-
-    for (let index = 0; index < FRAME_FLUSH_INTERVAL; index += 1) {
-      animationFrameCallback(0)
-    }
-
-    expect(strokeSpy).toHaveBeenCalledTimes(3)
-    expect(context.strokeStyle).toBe('rgba(88, 74, 60, 0.2)')
-
-    document.documentElement.dataset.theme = 'dark'
-    await Promise.resolve()
-
-    expect(clearRectSpy).toHaveBeenCalledTimes(2)
-    expect(strokeSpy).toHaveBeenCalledTimes(6)
-    expect(context.strokeStyle).toBe('rgba(220, 223, 230, 0.2)')
-
-    controller.dispose()
-    delete document.documentElement.dataset.theme
-    randomSpy.mockRestore()
-    requestAnimationFrameSpy.mockRestore()
-    cancelAnimationFrameSpy.mockRestore()
-  })
-
   it('registers resize handling and cleans it up on dispose', () => {
     const addEventListenerSpy = vi.spyOn(window, 'addEventListener')
     const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener')
@@ -149,21 +79,33 @@ describe('createPlumGrowth', () => {
 
   it('uses an ink-like silver glow render style', () => {
     expect(getRenderStyle()).toEqual({
-      strokeStyle: 'rgba(220, 223, 230, 0.2)',
+      strokeStyle: 'rgba(180, 184, 192, 0.24)',
       lineWidth: 0.82,
       shadowBlur: 10,
-      shadowColor: 'rgba(204, 210, 223, 0.26)',
+      shadowColor: 'rgba(204, 210, 223, 0.22)',
       lineCap: 'round',
       lineJoin: 'round',
     })
   })
 
+  it('keeps the branch render style independent from theme changes', () => {
+    document.documentElement.dataset.theme = 'light'
+    const lightStyle = getRenderStyle()
+
+    document.documentElement.dataset.theme = 'dark'
+    const darkStyle = getRenderStyle()
+
+    expect(darkStyle).toEqual(lightStyle)
+
+    delete document.documentElement.dataset.theme
+  })
+
   it('uses a restrained silver particle style', () => {
     expect(getParticleStyle()).toEqual({
       fillBase: '220, 223, 230',
-      alpha: 0.24,
+      alpha: 0.22,
       shadowBlur: 12,
-      shadowColor: 'rgba(214, 219, 230, 0.18)',
+      shadowColor: 'rgba(214, 219, 230, 0.16)',
     })
   })
 
