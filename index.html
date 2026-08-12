@@ -5,10 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>plumblossom</title>
+    <!--
+      首屏主题启动脚本：在 Vue 应用挂载前先设置好 html 的 data-theme，
+      避免页面加载时闪烁（先深后浅或先浅后深）。
+      优先级：localStorage 中的用户选择 > 系统浅色偏好（且用户未强制选择深色）。
+    -->
     <script>
       ;(() => {
+        // 系统是否偏好浅色
         const prefersLight = window.matchMedia
           && window.matchMedia('(prefers-color-scheme: light)').matches
+        // 用户上次保存的主题，默认深色
         const setting = localStorage.getItem('plum-theme') || 'dark'
 
         if (setting === 'light' || (prefersLight && setting !== 'dark'))

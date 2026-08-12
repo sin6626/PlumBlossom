@@ -1,23 +1,37 @@
 <script setup lang="ts">
+/**
+ * 梅花生长算法的原始手写版本（最早的核心算法原稿）。
+ *
+ * 用途：作为算法演进的历史归档，保留最初的实现思路。
+ * 它与当前生产版（src/generative/plum-growth/plumGrowth.ts）的区别：
+ * - 这里是单株、固定 600x600 画布、从画布底部中央向上生长；
+ * - 当前生产版改为三个生长源、全屏自适应、加入粒子与银灰线条样式。
+ */
 import { ref, onMounted, computed } from 'vue';
 
+/** canvas 元素引用（注意：此处误用了 ref<HTMLCanvasElement>() 泛型，运行时无碍） */
 const el = ref < HTMLCanvasElement > ()
+/** 2d 上下文，使用 computed 惰性获取 */
 const ctx = computed(() => el.value!.getContext('2d')!)
 
+/** 画布宽高（像素），原始版固定尺寸 */
 const WIDTH = 600
 const HEIGHT = 600
 
+/** 平面坐标点 */
 interface Ponint {
   x: number,
   y: number
 }
 
+/** 一根枝条：起点 + 长度 + 方向角 */
 interface Branch {
   start: Ponint
   length: number
   theta: number
 }
 
+/** 在两点间画一条线段 */
 const lineTo = (p1: Ponint, p2: Ponint) => {
   ctx.value.beginPath()
   ctx.value.moveTo(p1.x, p1.y)
@@ -25,6 +39,7 @@ const lineTo = (p1: Ponint, p2: Ponint) => {
   ctx.value.stroke()
 }
 
+/** 由枝条起点 + 长度 + 角度计算末端点坐标 */
 const getEndPoint = (b: Branch) => {
   return {
     x: b.start.x + b.length * Math.cos(b.theta),
@@ -32,11 +47,15 @@ const getEndPoint = (b: Branch) => {
   }
 }
 
+/** 绘制一根枝条 */
 const drawBranch = (b: Branch) => {
   lineTo(b.start, getEndPoint(b))
 }
 
 
+/**
+ * 初始化：设置白色线条，并从画布底部中央向上播下第一根主枝。
+ */
 const init = () => {
   ctx.value.strokeStyle = '#fff'
   step(
@@ -47,12 +66,19 @@ const init = () => {
     })
 }
 
+/** 待执行的生长任务队列（延迟绘制实现逐帧生长） */
 const pendingTasks: Function[] = []
 
+/**
+ * 递归生长一步：
+ * 绘制当前枝条后，向左/向右分别生成一条子枝任务，
+ * 子枝长度在父枝基础上 ±5 随机浮动，角度 ±0.4 随机偏转。
+ */
 const step = (b: Branch, depth = 0) => {
   const end = getEndPoint(b)
   drawBranch(b)
 
+  // 左子枝：深度 < 3 必然生长，之后 50% 概率
   if (depth < 3 || Math.random() < 0.5) {
     pendingTasks.push(() =>
       step({
@@ -62,6 +88,7 @@ const step = (b: Branch, depth = 0) => {
       }, depth + 1))
   }
 
+  // 右子枝：同上
   if (depth < 3 || Math.random() < 0.5) {
     pendingTasks.push(() =>
       step({
@@ -73,13 +100,19 @@ const step = (b: Branch, depth = 0) => {
 
 }
 
+/** 执行本帧所有待处理任务（先取出再清空队列） */
 const frame = () => {
   const tasks = [...pendingTasks]
   pendingTasks.length = 0
   tasks.forEach(fn => fn())
 }
 
+/** 帧计数器 */
 let frameCount = 0
+/**
+ * 动画循环：每帧计数，每隔 30 帧执行一批生长任务，
+ * 把整株梅花的生长拉长到多帧完成。
+ */
 const startFrame = () => {
   requestAnimationFrame(() => {
     frameCount++
@@ -92,6 +125,7 @@ const startFrame = () => {
 
 startFrame()
 
+// 组件挂载后开始生长
 onMounted(() => {
   init()
 })

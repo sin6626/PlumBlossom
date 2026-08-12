@@ -1,13 +1,20 @@
 <script setup>
+<!--
+  Vite 脚手架自带的示例组件（HelloWorld）。
+  当前项目并未引用它（App.vue 使用的是 PlumGrowthBackground），
+  保留在此仅作为脚手架残留，后续可删除或忽略。
+-->
 import { ref } from 'vue'
 import viteLogo from '../assets/vite.svg'
 import heroImg from '../assets/hero.png'
 import vueLogo from '../assets/vue.svg'
 
+// 示例计数器：点击按钮自增
 const count = ref(0)
 </script>
 
 <template>
+  <!-- 示例页主区块：三张 Logo + 标题 + 计数器 -->
   <section id="center">
     <div class="hero">
       <img :src="heroImg" class="base" width="170" height="179" alt="" />
